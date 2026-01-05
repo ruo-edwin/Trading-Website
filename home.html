@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeMaster — Automated Trading & Learning Platform</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f5f7fa;
+  --panel:rgba(255,255,255,.75);
+  --text-main:#374151;
+  --text-muted:#6b7280;
+  --border:rgba(255,255,255,.4);
+}
+body.dark{
+  --bg:#0b1220;
+  --panel:rgba(17,24,39,.75);
+  --text-main:#e5e7eb;
+  --text-muted:#9ca3af;
+  --border:rgba(255,255,255,.08);
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text-main);
+}
+
+/* Grid overlay */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(0,0,0,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,0,0,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+section,nav,footer{position:relative;z-index:1}
+
+/* Glass */
+.glass{
+  background:var(--panel);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+  border-radius:16px;
+}
+
+/* Navbar */
+.navbar{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(10px);
+}
+.navbar-brand{font-weight:700;color:#1e3a8a}
+
+/* Hero */
+.hero{
+  padding:160px 0 120px;
+}
+.hero h1{
+  font-size:clamp(2.2rem, 5vw, 3.6rem);
+  font-weight:700;
+  letter-spacing:-.03em;
+  background:linear-gradient(90deg,#3b82f6,#60a5fa);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.hero p{
+  font-size:clamp(1rem, 2.5vw, 1.25rem);
+  color:var(--text-muted);
+  max-width:720px;
+}
+
+/* Buttons */
+.btn-primary{
+  background:linear-gradient(135deg,#3b82f6,#60a5fa);
+  border:none;
+  box-shadow:0 10px 30px rgba(59,130,246,.35);
+}
+
+/* Dashboard */
+.dashboard-label{
+  font-size:.75rem;
+  letter-spacing:.08em;
+  color:var(--text-muted);
+}
+.status-dot{
+  width:8px;height:8px;
+  background:#22c55e;
+  border-radius:50%;
+  display:inline-block;
+}
+canvas{
+  width:100%;
+  height:360px;
+}
+
+/* Section headers */
+.section-head{
+  text-align:center;
+  max-width:720px;
+  margin:0 auto 60px;
+}
+.section-head h2{font-weight:700}
+.section-head p{color:var(--text-muted)}
+
+/* Step index */
+.step-index{
+  font-size:.7rem;
+  letter-spacing:.12em;
+  color:#3b82f6;
+  font-weight:600;
+}
+
+/* Anim */
+.fade-up{
+  opacity:0;
+  transform:translateY(20px);
+  transition:.6s ease;
+}
+.fade-up.show{opacity:1;transform:none}
+.text-muted{color:var(--text-muted)!important}
+
+/* ================= MOBILE OPTIMIZATION ================= */
+@media (max-width: 767px){
+  .hero{
+    padding:120px 0 80px;
+  }
+  canvas{
+    height:260px;
+  }
+  .section-head{
+    margin-bottom:40px;
+  }
+  .glass{
+    padding:1.25rem !important;
+  }
+  .btn-lg{
+    width:100%;
+    margin-bottom:.75rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="navbar fixed-top">
+  <div class="container">
+    <a class="navbar-brand">TradeMaster</a>
+    <button id="themeToggle" class="btn btn-sm btn-outline-primary ms-auto">
+      <i class="bi bi-moon"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill">
+      Automated Trading & Education
+    </span>
+    <h1 class="fade-up">Automated Trading,<br>Backed by Trader Education</h1>
+    <p class="fade-up mt-3">
+      Use a rule-based trading bot to execute strategies automatically,
+      and access structured learning resources to understand risk,
+      markets, and execution logic.
+    </p>
+  </div>
+</section>
+
+<!-- LIVE PREVIEW -->
+<section id="dashboard" class="container fade-up mb-5">
+  <div class="glass p-4">
+    <span class="dashboard-label">AUTOMATED TRADING BOT — LIVE PREVIEW</span>
+
+    <div class="row g-3 mt-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="dashboard-label">BOT STATUS</div>
+        <div><span class="status-dot"></span> RUNNING</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dashboard-label">RISK CONTROL</div>
+        <strong>ENABLED</strong>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dashboard-label">EXECUTION MODE</div>
+        <strong>AUTOMATED</strong>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="dashboard-label">ACTIVE STRATEGY</div>
+        <strong>RULE-BASED</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-label mb-2">
+      BTCUSD · 1H · BOT SIMULATION
+    </div>
+
+    <canvas id="candleChart"></canvas>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="container my-5">
+  <div class="section-head fade-up">
+    <h2>How TradeMaster Works</h2>
+    <p>A transparent, rule-driven approach to automated trading.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-md-6 col-lg-3 fade-up">
+      <div class="glass p-4 h-100">
+        <div class="step-index">STEP 01</div>
+        <h6 class="mt-2">Select Strategy</h6>
+        <p class="text-muted">Choose a predefined trading model.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 fade-up">
+      <div class="glass p-4 h-100">
+        <div class="step-index">STEP 02</div>
+        <h6 class="mt-2">Automated Execution</h6>
+        <p class="text-muted">Trades executed automatically.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 fade-up">
+      <div class="glass p-4 h-100">
+        <div class="step-index">STEP 03</div>
+        <h6 class="mt-2">Risk Management</h6>
+        <p class="text-muted">Capital protected with strict rules.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 fade-up">
+      <div class="glass p-4 h-100">
+        <div class="step-index">STEP 04</div>
+        <h6 class="mt-2">Learn & Review</h6>
+        <p class="text-muted">Understand every trade decision.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNING -->
+<section id="learning" class="container my-5">
+  <div class="section-head fade-up">
+    <h2>Learning Resources & Guides</h2>
+    <p>Structured documentation designed to help you trade responsibly.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-md-6 col-lg-4 fade-up">
+      <div class="glass p-4 h-100">
+        <span class="badge bg-dark-subtle text-dark mb-2">PDF LIBRARY</span>
+        <h5>Trading Playbooks</h5>
+        <p class="text-muted">Market structure, risk, and strategy logic.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4 fade-up">
+      <div class="glass p-4 h-100">
+        <span class="badge bg-dark-subtle text-dark mb-2">TUTORIALS</span>
+        <h5>Bot Configuration</h5>
+        <p class="text-muted">Step-by-step configuration guides.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4 fade-up">
+      <div class="glass p-4 h-100">
+        <span class="badge bg-dark-subtle text-dark mb-2">REFERENCE</span>
+        <h5>Strategy Documentation</h5>
+        <p class="text-muted">Transparent explanation of bot logic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="container my-5 fade-up">
+  <div class="glass text-center p-5">
+    <h2>Choose Your Path</h2>
+    <p class="text-muted mt-2">
+      Automate your trading, learn the logic behind it,
+      or combine both.
+    </p>
+
+    <a href="#dashboard" class="btn btn-primary btn-lg me-lg-2">
+      Start With the Trading Bot
+    </a>
+    <a href="#learning" class="btn btn-outline-primary btn-lg">
+      Explore Learning Materials
+    </a>
+
+    <p class="small text-muted mt-4">
+      TradeMaster provides automated trading tools and educational resources.
+      Trading involves risk and results are not guaranteed.
+    </p>
+  </div>
+</section>
+
+<footer class="text-center text-muted py-4">
+  © 2026 TradeMaster · Automated Trading & Education Platform
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.querySelectorAll('.fade-up').forEach(el=>{
+  const obs=new IntersectionObserver(e=>{
+    if(e[0].isIntersecting) el.classList.add('show');
+  },{threshold:.2});
+  obs.observe(el);
+});
+</script>
+
+<script>
+const toggle=document.getElementById("themeToggle");
+const body=document.body;
+if(localStorage.getItem("theme")==="dark"){
+  body.classList.add("dark");
+  toggle.innerHTML='<i class="bi bi-sun"></i>';
+}
+toggle.onclick=()=>{
+  body.classList.toggle("dark");
+  toggle.innerHTML=body.classList.contains("dark")
+    ?'<i class="bi bi-sun"></i>'
+    :'<i class="bi bi-moon"></i>';
+  localStorage.setItem("theme",body.classList.contains("dark")?"dark":"light");
+};
+</script>
+
+<script>
+const canvas=document.getElementById("candleChart");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=canvas.offsetWidth;canvas.height=window.innerWidth<768?260:360}
+resize();window.addEventListener("resize",resize);
+
+let candles=[],price=100;
+for(let i=0;i<40;i++){
+  let o=price,c=o+(Math.random()-.5)*3;
+  candles.push({open:o,close:c,high:Math.max(o,c)+Math.random()*3,low:Math.min(o,c)-Math.random()*3});
+  price=c;
+}
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let prices=candles.flatMap(c=>[c.high,c.low]);
+  let min=Math.min(...prices),max=Math.max(...prices);
+  let pad=(max-min)*.25; min-=pad; max+=pad;
+  let map=p=>canvas.height-((p-min)/(max-min))*canvas.height;
+  let w=canvas.width/candles.length;
+  candles.forEach((c,i)=>{
+    let x=i*w+w/2;
+    ctx.strokeStyle=body.classList.contains("dark")?"#64748b":"#94a3b8";
+    ctx.beginPath();ctx.moveTo(x,map(c.high));ctx.lineTo(x,map(c.low));ctx.stroke();
+    ctx.fillStyle=c.close>=c.open?"#22c55e":"#ef4444";
+    ctx.fillRect(x-5,Math.min(map(c.open),map(c.close)),10,Math.abs(map(c.open)-map(c.close))||1);
+  });
+}
+draw();
+setInterval(()=>{
+  let l=candles.at(-1);
+  let o=l.close,c=o+(Math.random()-.5)*2;
+  candles.shift();
+  candles.push({open:o,close:c,high:Math.max(o,c)+Math.random()*2,low:Math.min(o,c)-Math.random()*2});
+  draw();
+},1200);
+</script>
+
+</body>
+</html>
